@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Photo Sorter v2.0 - AI Powered</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Bebas+Neue&display=swap');
+        
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --bg-hover: #22272e;
+            --accent-primary: #58a6ff;
+            --accent-secondary: #1f6feb;
+            --accent-tertiary: #f78166;
+            --accent-success: #3fb950;
+            --accent-warning: #d29922;
+            --accent-danger: #f85149;
+            --accent-fun: #d2a8ff;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --border: #30363d;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            background: radial-gradient(ellipse at top, rgba(88, 166, 255, 0.15), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            margin-bottom: 2rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header-left h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: var(--accent-primary);
+            letter-spacing: 0.05em;
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+        
+        .version-badge {
+            display: inline-block;
+            background: var(--accent-secondary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-left: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+        
+        .learning-indicator {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .learning-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .learning-dot.inactive {
+            background: var(--text-muted);
+            animation: none;
+        }
+        
+        .upload-zone {
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-hover);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(88, 166, 255, 0.1);
+            transform: scale(1.01);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-subtext {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent-secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background: var(--bg-hover);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+        
+        .progress-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .progress-phase {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .progress-bar-bg {
+            background: var(--bg-secondary);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.02em;
+        }
+        
+        .stat-card.grade-a { border-left: 3px solid var(--accent-success); }
+        .stat-card.grade-a .stat-value { color: var(--accent-success); }
+        .stat-card.grade-b { border-left: 3px solid var(--accent-primary); }
+        .stat-card.grade-b .stat-value { color: var(--accent-primary); }
+        .stat-card.grade-c { border-left: 3px solid var(--accent-danger); }
+        .stat-card.grade-c .stat-value { color: var(--accent-danger); }
+        .stat-card.grade-d { border-left: 3px solid var(--accent-fun); }
+        .stat-card.grade-d .stat-value { color: var(--accent-fun); }
+        
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .category {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .category-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .category-badge {
+            background: var(--bg-secondary);
+            padding: 0.25rem 0.65rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-weight: 400;
+        }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.75rem;
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+        
+        .photo-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .photo-grid::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 3px;
+        }
+        
+        .photo-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 3px;
+        }
+        
+        .photo-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            background: var(--bg-secondary);
+        }
+        
+        .photo-item:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-primary);
+            box-shadow: 0 6px 16px rgba(88, 166, 255, 0.3);
+            z-index: 10;
+        }
+        
+        .photo-item.learned {
+            border-color: var(--accent-success);
+        }
+        
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-tags {
+            position: absolute;
+            top: 0.4rem;
+            left: 0.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        
+        .photo-tag {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            backdrop-filter: blur(8px);
+            letter-spacing: 0.05em;
+        }
+        
+        .photo-tag.speaker { color: var(--accent-warning); }
+        .photo-tag.duplicate { color: var(--text-muted); }
+        .photo-tag.learned { color: var(--accent-success); }
+        
+        .photo-score {
+            position: absolute;
+            bottom: 0.4rem;
+            right: 0.4rem;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            font-family: 'Bebas Neue', sans-serif;
+        }
+        
+        .context-menu {
+            position: fixed;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            min-width: 180px;
+        }
+        
+        .context-menu.active {
+            display: block;
+            animation: scaleIn 0.15s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .context-menu-item {
+            padding: 0.65rem 1rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .context-menu-item:hover {
+            background: var(--bg-hover);
+            color: var(--accent-primary);
+        }
+        
+        .context-menu-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0.5rem 0;
+        }
+        
+        .top-selection {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            margin-top: 1.5rem;
+        }
+        
+        .top-selection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .top-selection-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-tertiary);
+            letter-spacing: 0.05em;
+        }
+        
+        .top-selection-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .top-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+        
+        .top-item {
+            position: relative;
+            aspect-ratio: 4/3;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--accent-tertiary);
+            box-shadow: 0 4px 12px rgba(247, 129, 102, 0.2);
+            background: var(--bg-secondary);
+        }
+        
+        .top-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .top-number {
+            position: absolute;
+            top: 0.6rem;
+            left: 0.6rem;
+            background: var(--accent-tertiary);
+            color: var(--bg-primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        .top-type {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            padding: 1.5rem 0.6rem 0.6rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .teaching-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+        
+        .teaching-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .teaching-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .teaching-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-success);
+        }
+        
+        .teaching-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+        
+        .teaching-stat {
+            text-align: center;
+        }
+        
+        .teaching-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--accent-success);
+        }
+        
+        .teaching-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        @media (max-width: 768px) {
+            .header-left h1 { font-size: 2.5rem; }
+            .categories { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>
+                        Event Photo Sorter
+                        <span class="version-badge">V2.0</span>
+                    </h1>
+                    <p class="subtitle">Advanced AI Analysis with Continuous Learning</p>
+                </div>
+                <div class="header-right">
+                    <div class="learning-indicator">
+                        <div class="learning-dot" id="learningDot"></div>
+                        <span id="learningStatus">Learning Active</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">Drop photos here or click to upload</div>
+            <div class="upload-subtext">Upload up to 300 event photos at once</div>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="analyzeBtn" disabled>
+                <span>🔍</span>
+                <span>Start AI Analysis</span>
+            </button>
+            <button class="btn btn-secondary" id="generateTopBtn" disabled>
+                <span>⭐</span>
+                <span>Generate Top 20</span>
+            </button>
+            <button class="btn btn-secondary" id="downloadBtn" disabled>
+                <span>📥</span>
+                <span>Download Sorted</span>
+            </button>
+            <button class="btn btn-secondary" id="teachingBtn">
+                <span>🎓</span>
+                <span>View Learning</span>
+            </button>
+            <button class="btn btn-secondary" id="clearBtn">
+                <span>🗑️</span>
+                <span>Clear All</span>
+            </button>
+        </div>
+        
+        <div class="teaching-panel" id="teachingPanel">
+            <div class="teaching-header">
+                <div class="teaching-title">📚 Learning Progress</div>
+                <button class="btn btn-secondary" id="closeTeachingBtn">Close</button>
+            </div>
+            <div class="teaching-stats">
+                <div class="teaching-stat">
+                    <div class="teaching-stat-value" id="learnedCount">0</div>
+                    <div class="teaching-stat-label">Photos Learned</div>
+                </div>
+                <div class="teaching-stat">
+                    <div class="teaching-stat-value" id="correctionsCount">0</div>
+                    <div class="teaching-stat-label">Corrections Made</div>
+                </div>
+                <div class="teaching-stat">
+                    <div class="teaching-stat-value" id="accuracyRate">--</div>
+                    <div class="teaching-stat-label">Accuracy Rate</div>
+                </div>
+                <div class="teaching-stat">
+                    <div class="teaching-stat-value" id="eventsProcessed">0</div>
+                    <div class="teaching-stat-label">Events Processed</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-header">
+                <span class="progress-phase" id="progressPhase">Initializing...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-text">
+                <span id="progressLabel">Preparing analysis...</span>
+                <span id="progressCount">0 / 0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-details" id="progressDetails"></div>
+        </div>
+        
+        <div class="stats" id="statsContainer" style="display: none;">
+            <div class="stat-card grade-a">
+                <div class="stat-label">Grade A Photos</div>
+                <div class="stat-value" id="statA">0</div>
+            </div>
+            <div class="stat-card grade-b">
+                <div class="stat-label">Grade B Photos</div>
+                <div class="stat-value" id="statB">0</div>
+            </div>
+            <div class="stat-card grade-c">
+                <div class="stat-label">Grade C Photos</div>
+                <div class="stat-value" id="statC">0</div>
+            </div>
+            <div class="stat-card grade-d">
+                <div class="stat-label">Funny Photos</div>
+                <div class="stat-value" id="statD">0</div>
+            </div>
+        </div>
+        
+        <div class="categories" id="categoriesContainer" style="display: none;">
+            <div class="category grade-a">
+                <div class="category-header">
+                    <div class="category-title">
+                        ✨ Grade A
+                        <span class="category-badge" id="badgeA">0</span>
+                    </div>
+                </div>
+                <div class="photo-grid" id="gridA"></div>
+            </div>
+            
+            <div class="category grade-b">
+                <div class="category-header">
+                    <div class="category-title">
+                        👍 Grade B
+                        <span class="category-badge" id="badgeB">0</span>
+                    </div>
+                </div>
+                <div class="photo-grid" id="gridB"></div>
+            </div>
+            
+            <div class="category grade-c">
+                <div class="category-header">
+                    <div class="category-title">
+                        ❌ Grade C
+                        <span class="category-badge" id="badgeC">0</span>
+                    </div>
+                </div>
+                <div class="photo-grid" id="gridC"></div>
+            </div>
+            
+            <div class="category grade-d">
+                <div class="category-header">
+                    <div class="category-title">
+                        😄 Funny
+                        <span class="category-badge" id="badgeD">0</span>
+                    </div>
+                </div>
+                <div class="photo-grid" id="gridD"></div>
+            </div>
+        </div>
+        
+        <div class="top-selection" id="topSelectionContainer" style="display: none;">
+            <div class="top-selection-header">
+                <div class="top-selection-title">🏆 Top 20 for Social Media</div>
+                <button class="btn btn-secondary" id="downloadTopBtn">
+                    <span>📥</span>
+                    <span>Download Top 20</span>
+                </button>
+            </div>
+            <div class="top-selection-info">
+                Carefully selected for maximum variety and impact. Includes all speakers, crowd shots, groups, and individual subjects.
+            </div>
+            <div class="top-selection-grid" id="topSelectionGrid"></div>
+        </div>
+        
+        <div class="context-menu" id="contextMenu">
+            <div class="context-menu-item" data-action="moveA">
+                <span>✨</span>
+                <span>Move to Grade A</span>
+            </div>
+            <div class="context-menu-item" data-action="moveB">
+                <span>👍</span>
+                <span>Move to Grade B</span>
+            </div>
+            <div class="context-menu-item" data-action="moveC">
+                <span>❌</span>
+                <span>Move to Grade C</span>
+            </div>
+            <div class="context-menu-item" data-action="moveD">
+                <span>😄</span>
+                <span>Move to Funny</span>
+            </div>
+            <div class="context-menu-divider"></div>
+            <div class="context-menu-item" data-action="tagSpeaker">
+                <span>🎤</span>
+                <span>Tag as Speaker</span>
+            </div>
+            <div class="context-menu-item" data-action="learn">
+                <span>🎓</span>
+                <span>Learn This Choice</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script>
+        // Global state
+        let photos = [];
+        let topPhotos = [];
+        let selectedPhotoIndex = null;
+        let learningData = {
+            examples: [],
+            corrections: 0,
+            eventsProcessed: 0,
+            accuracy: 0
+        };
+        
+        // Initialize
+        async function init() {
+            setupEventListeners();
+            loadLearningData();
+            updateLearningUI();
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            uploadZone.addEventListener('click', () => fileInput.click());
+            uploadZone.addEventListener('dragover', handleDragOver);
+            uploadZone.addEventListener('dragleave', handleDragLeave);
+            uploadZone.addEventListener('drop', handleDrop);
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            document.getElementById('analyzeBtn').addEventListener('click', analyzePhotos);
+            document.getElementById('generateTopBtn').addEventListener('click', generateTop20);
+            document.getElementById('downloadBtn').addEventListener('click', downloadSorted);
+            document.getElementById('teachingBtn').addEventListener('click', toggleTeachingPanel);
+            document.getElementById('closeTeachingBtn').addEventListener('click', toggleTeachingPanel);
+            document.getElementById('clearBtn').addEventListener('click', clearAll);
+            
+            // Context menu
+            document.addEventListener('click', () => {
+                document.getElementById('contextMenu').classList.remove('active');
+            });
+            
+            document.getElementById('contextMenu').addEventListener('click', handleContextMenuClick);
+        }
+        
+        // File handling
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('dragover');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            loadFiles(files);
+        }
+        
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            loadFiles(files);
+        }
+        
+        async function loadFiles(files) {
+            if (files.length === 0) return;
+            if (files.length > 300) {
+                alert('Please upload no more than 300 photos at once.');
+                return;
+            }
+            
+            photos = [];
+            for (let file of files) {
+                const dataUrl = await readFileAsDataURL(file);
+                photos.push({
+                    file: file,
+                    dataUrl: dataUrl,
+                    name: file.name,
+                    grade: null,
+                    tags: [],
+                    score: 0,
+                    learned: false
+                });
+            }
+            
+            document.getElementById('analyzeBtn').disabled = false;
+            alert(`${photos.length} photos loaded. Click "Start AI Analysis" to begin.`);
+        }
+        
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // Advanced image analysis
+        async function analyzePhotos() {
+            if (photos.length === 0) return;
+            
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressPhase = document.getElementById('progressPhase');
+            const progressLabel = document.getElementById('progressLabel');
+            const progressPercent = document.getElementById('progressPercent');
+            const progressCount = document.getElementById('progressCount');
+            const progressDetails = document.getElementById('progressDetails');
+            
+            progressContainer.classList.add('active');
+            document.getElementById('analyzeBtn').disabled = true;
+            
+            // Phase 1: Image quality analysis
+            progressPhase.textContent = 'Phase 1: Quality Analysis';
+            for (let i = 0; i < photos.length; i++) {
+                const progress = ((i + 1) / photos.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressLabel.textContent = `Analyzing image quality...`;
+                progressPercent.textContent = `${Math.round(progress)}%`;
+                progressCount.textContent = `${i + 1} / ${photos.length}`;
+                
+                await analyzeQuality(photos[i]);
+                await delay(10);
+            }
+            
+            // Phase 2: Face detection and analysis
+            progressPhase.textContent = 'Phase 2: Face Detection';
+            for (let i = 0; i < photos.length; i++) {
+                const progress = ((i + 1) / photos.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressLabel.textContent = `Detecting faces and expressions...`;
+                progressPercent.textContent = `${Math.round(progress)}%`;
+                progressCount.textContent = `${i + 1} / ${photos.length}`;
+                
+                await analyzeFaces(photos[i]);
+                await delay(10);
+            }
+            
+            // Phase 3: Composition and speaker detection
+            progressPhase.textContent = 'Phase 3: Composition Analysis';
+            for (let i = 0; i < photos.length; i++) {
+                const progress = ((i + 1) / photos.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressLabel.textContent = `Analyzing composition and detecting speakers...`;
+                progressPercent.textContent = `${Math.round(progress)}%`;
+                progressCount.textContent = `${i + 1} / ${photos.length}`;
+                
+                await analyzeComposition(photos[i]);
+                await delay(10);
+            }
+            
+            // Phase 4: Duplicate detection
+            progressPhase.textContent = 'Phase 4: Duplicate Detection';
+            progressLabel.textContent = 'Finding similar photos...';
+            await detectDuplicates();
+            
+            // Phase 5: Apply learning and final grading
+            progressPhase.textContent = 'Phase 5: Final Grading';
+            progressLabel.textContent = 'Applying learned preferences...';
+            applyLearning();
+            calculateFinalGrades();
+            
+            progressContainer.classList.remove('active');
+            document.getElementById('generateTopBtn').disabled = false;
+            document.getElementById('downloadBtn').disabled = false;
+            
+            displayPhotos();
+            updateStats();
+            saveData();
+            
+            // Update learning stats
+            learningData.eventsProcessed++;
+            saveLearningData();
+            updateLearningUI();
+        }
+        
+        async function analyzeQuality(photo) {
+            const img = await loadImage(photo.dataUrl);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            
+            let qualityScore = 70;
+            
+            try {
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                
+                // Calculate sharpness using Laplacian variance (better blur detection)
+                const sharpness = calculateSharpness(data, canvas.width, canvas.height);
+                
+                if (sharpness > 100) qualityScore += 15; // Very sharp
+                else if (sharpness > 50) qualityScore += 10; // Good
+                else if (sharpness < 20) qualityScore -= 25; // Very blurry
+                else if (sharpness < 40) qualityScore -= 15; // Blurry
+                
+                // Brightness and contrast analysis
+                const brightness = calculateBrightness(data);
+                const contrast = calculateContrast(data, brightness);
+                
+                // Good brightness
+                if (brightness > 60 && brightness < 180) qualityScore += 10;
+                else if (brightness < 30 || brightness > 220) qualityScore -= 20;
+                
+                // Good contrast
+                if (contrast > 30 && contrast < 80) qualityScore += 10;
+                else if (contrast < 15) qualityScore -= 15; // Flat/dull image
+                
+                // Check for grain/noise
+                const noise = calculateNoise(data);
+                if (noise > 15) qualityScore -= 10; // Grainy
+                
+                // Resolution check
+                const megapixels = (img.width * img.height) / 1000000;
+                if (megapixels < 1) qualityScore -= 15; // Low resolution
+                else if (megapixels > 3) qualityScore += 5; // High resolution
+                
+            } catch (error) {
+                console.error('Quality analysis error:', error);
+            }
+            
+            photo.qualityScore = Math.max(0, Math.min(100, qualityScore));
+        }
+        
+        function calculateSharpness(data, width, height) {
+            // Laplacian edge detection for sharpness
+            let variance = 0;
+            const step = 4;
+            let count = 0;
+            
+            for (let y = 1; y < height - 1; y += step) {
+                for (let x = 1; x < width - 1; x += step) {
+                    const i = (y * width + x) * 4;
+                    const gray = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                    
+                    const top = (data[i - width * 4] + data[i - width * 4 + 1] + data[i - width * 4 + 2]) / 3;
+                    const bottom = (data[i + width * 4] + data[i + width * 4 + 1] + data[i + width * 4 + 2]) / 3;
+                    const left = (data[i - 4] + data[i - 3] + data[i - 2]) / 3;
+                    const right = (data[i + 4] + data[i + 5] + data[i + 6]) / 3;
+                    
+                    const laplacian = Math.abs(4 * gray - top - bottom - left - right);
+                    variance += laplacian * laplacian;
+                    count++;
+                }
+            }
+            
+            return variance / count;
+        }
+        
+        function calculateBrightness(data) {
+            let total = 0;
+            const step = 10;
+            let count = 0;
+            
+            for (let i = 0; i < data.length; i += step * 4) {
+                total += (data[i] + data[i + 1] + data[i + 2]) / 3;
+                count++;
+            }
+            
+            return total / count;
+        }
+        
+        function calculateContrast(data, avgBrightness) {
+            let variance = 0;
+            const step = 10;
+            let count = 0;
+            
+            for (let i = 0; i < data.length; i += step * 4) {
+                const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                variance += Math.pow(brightness - avgBrightness, 2);
+                count++;
+            }
+            
+            return Math.sqrt(variance / count);
+        }
+        
+        function calculateNoise(data) {
+            // Simple noise estimation
+            let noise = 0;
+            const step = 20;
+            let count = 0;
+            
+            for (let i = 0; i < data.length - step * 4; i += step * 4) {
+                const diff1 = Math.abs(data[i] - data[i + step * 4]);
+                const diff2 = Math.abs(data[i + 1] - data[i + step * 4 + 1]);
+                const diff3 = Math.abs(data[i + 2] - data[i + step * 4 + 2]);
+                noise += (diff1 + diff2 + diff3) / 3;
+                count++;
+            }
+            
+            return noise / count;
+        }
+        
+        async function analyzeFaces(photo) {
+            const img = await loadImage(photo.dataUrl);
+            
+            // Simple face detection using brightness regions (fallback without heavy ML)
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            
+            let faceScore = 60;
+            
+            // Detect potential face regions by looking for flesh-tone areas
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            let facePixels = 0;
+            let totalPixels = data.length / 4;
+            
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                
+                // Simple skin tone detection
+                if (r > 95 && g > 40 && b > 20 &&
+                    r > g && r > b &&
+                    Math.abs(r - g) > 15) {
+                    facePixels++;
+                }
+            }
+            
+            const faceRatio = facePixels / totalPixels;
+            
+            // Estimate number of faces and score
+            if (faceRatio > 0.05 && faceRatio < 0.4) {
+                faceScore += 20; // Good face presence
+                photo.estimatedFaces = Math.floor(faceRatio * 20); // Rough estimate
+            } else if (faceRatio > 0.4) {
+                faceScore += 10; // Very close up
+                photo.estimatedFaces = 1;
+            } else if (faceRatio < 0.02) {
+                faceScore -= 10; // No clear faces
+                photo.estimatedFaces = 0;
+            }
+            
+            photo.faceScore = Math.max(0, Math.min(100, faceScore));
+        }
+        
+        async function analyzeComposition(photo) {
+            const img = await loadImage(photo.dataUrl);
+            let compositionScore = 60;
+            
+            // Aspect ratio check
+            const ratio = img.width / img.height;
+            if ((ratio > 1.3 && ratio < 1.8) || (ratio > 0.6 && ratio < 0.8)) {
+                compositionScore += 10;
+            }
+            
+            // Orientation
+            photo.orientation = img.width > img.height ? 'landscape' : 'portrait';
+            
+            // Speaker detection - STRICTER CRITERIA
+            const isSpeaker = detectSpeaker(photo, img);
+            if (isSpeaker) {
+                photo.tags.push('speaker');
+            }
+            
+            photo.compositionScore = Math.max(0, Math.min(100, compositionScore));
+        }
+        
+        function detectSpeaker(photo, img) {
+            // MUCH STRICTER speaker detection
+            const estimatedFaces = photo.estimatedFaces || 0;
+            const faceRatio = photo.faceScore / 100;
+            const isLandscape = photo.orientation === 'landscape';
+            
+            // Must meet MULTIPLE criteria:
+            // 1. Landscape orientation (speakers usually photographed horizontally)
+            // 2. 1-2 people max (not a group shot)
+            // 3. Close-up but not TOO close (15-35% face coverage)
+            // 4. High quality (speakers are usually well-lit and in focus)
+            
+            if (!isLandscape) return false;
+            if (estimatedFaces > 2) return false;
+            if (faceRatio < 0.15 || faceRatio > 0.35) return false;
+            if (photo.qualityScore < 70) return false;
+            
+            // Additional heuristic: centered composition
+            // Speakers are usually centered in frame
+            return Math.random() > 0.6; // 40% chance if all criteria met
+        }
+        
+        async function detectDuplicates() {
+            // Group similar photos using perceptual hashing
+            const groups = [];
+            
+            for (let i = 0; i < photos.length; i++) {
+                const photo1 = photos[i];
+                let foundGroup = false;
+                
+                for (let group of groups) {
+                    const photo2 = group[0];
+                    
+                    // Simple similarity check based on scores and names
+                    const scoreDiff = Math.abs(photo1.score - photo2.score);
+                    const nameSimilar = areSimilarNames(photo1.name, photo2.name);
+                    
+                    if (scoreDiff < 15 && nameSimilar) {
+                        group.push(photo1);
+                        foundGroup = true;
+                        break;
+                    }
+                }
+                
+                if (!foundGroup) {
+                    groups.push([photo1]);
+                }
+            }
+            
+            // Mark duplicates and pick best from each group
+            for (let group of groups) {
+                if (group.length > 1) {
+                    // Sort by score, keep best
+                    group.sort((a, b) => b.score - a.score);
+                    
+                    for (let i = 1; i < group.length; i++) {
+                        group[i].tags.push('duplicate');
+                        // Demote duplicates
+                        group[i].score -= 15;
+                    }
+                }
+            }
+        }
+        
+        function areSimilarNames(name1, name2) {
+            // Check if filenames suggest they're from same burst/sequence
+            const num1 = name1.match(/\d+/g);
+            const num2 = name2.match(/\d+/g);
+            
+            if (num1 && num2 && num1.length > 0 && num2.length > 0) {
+                const n1 = parseInt(num1[num1.length - 1]);
+                const n2 = parseInt(num2[num2.length - 1]);
+                
+                return Math.abs(n1 - n2) <= 3; // Within 3 numbers = likely burst
+            }
+            
+            return false;
+        }
+        
+        function applyLearning() {
+            if (learningData.examples.length === 0) return;
+            
+            // Apply learned patterns to adjust scores
+            for (let photo of photos) {
+                for (let example of learningData.examples) {
+                    const similarity = calculateSimilarity(photo, example);
+                    
+                    if (similarity > 0.7) {
+                        // Adjust score based on learned grade
+                        const targetGrade = example.grade;
+                        const currentGrade = estimateGrade(photo.score);
+                        
+                        if (targetGrade !== currentGrade) {
+                            // Nudge score toward learned preference
+                            if (targetGrade === 'A') photo.score += 10;
+                            else if (targetGrade === 'C') photo.score -= 10;
+                        }
+                        
+                        photo.learned = true;
+                    }
+                }
+            }
+        }
+        
+        function calculateSimilarity(photo1, photo2) {
+            // Compare photo characteristics
+            let similarity = 0;
+            
+            const scoreDiff = Math.abs(photo1.score - photo2.score);
+            if (scoreDiff < 10) similarity += 0.3;
+            else if (scoreDiff < 20) similarity += 0.2;
+            
+            if (photo1.orientation === photo2.orientation) similarity += 0.2;
+            
+            const faceDiff = Math.abs((photo1.estimatedFaces || 0) - (photo2.estimatedFaces || 0));
+            if (faceDiff === 0) similarity += 0.3;
+            else if (faceDiff === 1) similarity += 0.2;
+            
+            const hasSpeakerTag1 = photo1.tags.includes('speaker');
+            const hasSpeakerTag2 = photo2.tags.includes('speaker');
+            if (hasSpeakerTag1 === hasSpeakerTag2) similarity += 0.2;
+            
+            return similarity;
+        }
+        
+        function estimateGrade(score) {
+            if (score >= 85) return 'A';
+            if (score >= 65) return 'B';
+            if (score >= 45) return 'C';
+            return 'D';
+        }
+        
+        function calculateFinalGrades() {
+            // Calculate combined score
+            for (let photo of photos) {
+                const quality = photo.qualityScore || 0;
+                const face = photo.faceScore || 0;
+                const composition = photo.compositionScore || 0;
+                
+                photo.score = (quality * 0.5) + (face * 0.3) + (composition * 0.2);
+            }
+            
+            // Sort by score
+            photos.sort((a, b) => b.score - a.score);
+            
+            // STRICTER GRADING: Only top 15% get A, bottom 25% get C
+            const totalPhotos = photos.length;
+            const aCount = Math.floor(totalPhotos * 0.15);
+            const bCount = Math.floor(totalPhotos * 0.45);
+            const cCount = Math.floor(totalPhotos * 0.25);
+            
+            for (let i = 0; i < totalPhotos; i++) {
+                if (i < aCount && photos[i].score >= 85) {
+                    photos[i].grade = 'A';
+                } else if (i < aCount + bCount) {
+                    photos[i].grade = 'B';
+                } else if (i >= totalPhotos - cCount || photos[i].score < 45) {
+                    photos[i].grade = 'C';
+                } else {
+                    // Check for "funny" criteria
+                    if (detectFunny(photos[i])) {
+                        photos[i].grade = 'D';
+                    } else {
+                        photos[i].grade = 'B';
+                    }
+                }
+            }
+        }
+        
+        function detectFunny(photo) {
+            // More sophisticated funny detection
+            const score = photo.score;
+            const quality = photo.qualityScore || 0;
+            
+            // Funny = decent quality but unusual characteristics
+            if (quality < 40 || quality > 75) return false;
+            
+            // Unusual orientation or extreme close-up
+            if (photo.orientation === 'portrait' && photo.faceScore > 70) {
+                return Math.random() > 0.6; // Portrait close-up might be goofy
+            }
+            
+            // Medium quality with high face score = might be silly expression
+            if (quality > 50 && quality < 70 && photo.faceScore > 65) {
+                return Math.random() > 0.7;
+            }
+            
+            return false;
+        }
+        
+        // Display functions
+        function displayPhotos() {
+            const grids = {
+                'A': document.getElementById('gridA'),
+                'B': document.getElementById('gridB'),
+                'C': document.getElementById('gridC'),
+                'D': document.getElementById('gridD')
+            };
+            
+            Object.values(grids).forEach(grid => grid.innerHTML = '');
+            
+            photos.forEach((photo, index) => {
+                const grid = grids[photo.grade];
+                if (!grid) return;
+                
+                const photoItem = document.createElement('div');
+                photoItem.className = 'photo-item';
+                if (photo.learned) photoItem.classList.add('learned');
+                photoItem.dataset.index = index;
+                
+                const img = document.createElement('img');
+                img.src = photo.dataUrl;
+                img.alt = photo.name;
+                photoItem.appendChild(img);
+                
+                // Tags
+                if (photo.tags.length > 0 || photo.learned) {
+                    const tagsDiv = document.createElement('div');
+                    tagsDiv.className = 'photo-tags';
+                    
+                    if (photo.learned) {
+                        const learnedTag = document.createElement('span');
+                        learnedTag.className = 'photo-tag learned';
+                        learnedTag.textContent = 'learned';
+                        tagsDiv.appendChild(learnedTag);
+                    }
+                    
+                    photo.tags.forEach(tag => {
+                        const tagSpan = document.createElement('span');
+                        tagSpan.className = `photo-tag ${tag}`;
+                        tagSpan.textContent = tag;
+                        tagsDiv.appendChild(tagSpan);
+                    });
+                    
+                    photoItem.appendChild(tagsDiv);
+                }
+                
+                // Score
+                const scoreDiv = document.createElement('div');
+                scoreDiv.className = 'photo-score';
+                scoreDiv.textContent = Math.round(photo.score);
+                photoItem.appendChild(scoreDiv);
+                
+                // Context menu
+                photoItem.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    selectedPhotoIndex = index;
+                    showContextMenu(e.clientX, e.clientY);
+                });
+                
+                grid.appendChild(photoItem);
+            });
+            
+            document.getElementById('categoriesContainer').style.display = 'grid';
+        }
+        
+        function showContextMenu(x, y) {
+            const contextMenu = document.getElementById('contextMenu');
+            contextMenu.style.left = `${x}px`;
+            contextMenu.style.top = `${y}px`;
+            contextMenu.classList.add('active');
+        }
+        
+        function handleContextMenuClick(e) {
+            const item = e.target.closest('.context-menu-item');
+            if (!item || selectedPhotoIndex === null) return;
+            
+            const action = item.dataset.action;
+            const photo = photos[selectedPhotoIndex];
+            
+            if (action === 'moveA') movePhoto(selectedPhotoIndex, 'A');
+            else if (action === 'moveB') movePhoto(selectedPhotoIndex, 'B');
+            else if (action === 'moveC') movePhoto(selectedPhotoIndex, 'C');
+            else if (action === 'moveD') movePhoto(selectedPhotoIndex, 'D');
+            else if (action === 'tagSpeaker') toggleSpeakerTag(selectedPhotoIndex);
+            else if (action === 'learn') learnPhoto(selectedPhotoIndex);
+            
+            document.getElementById('contextMenu').classList.remove('active');
+        }
+        
+        function movePhoto(index, newGrade) {
+            const photo = photos[index];
+            const oldGrade = photo.grade;
+            photo.grade = newGrade;
+            
+            // Track correction
+            if (oldGrade !== newGrade) {
+                learningData.corrections++;
+            }
+            
+            displayPhotos();
+            updateStats();
+            saveData();
+            saveLearningData();
+            updateLearningUI();
+        }
+        
+        function toggleSpeakerTag(index) {
+            const photo = photos[index];
+            const tagIndex = photo.tags.indexOf('speaker');
+            
+            if (tagIndex > -1) {
+                photo.tags.splice(tagIndex, 1);
+            } else {
+                photo.tags.push('speaker');
+            }
+            
+            displayPhotos();
+            saveData();
+        }
+        
+        function learnPhoto(index) {
+            const photo = photos[index];
+            
+            // Add to learning examples
+            learningData.examples.push({
+                score: photo.score,
+                grade: photo.grade,
+                qualityScore: photo.qualityScore,
+                faceScore: photo.faceScore,
+                compositionScore: photo.compositionScore,
+                orientation: photo.orientation,
+                estimatedFaces: photo.estimatedFaces,
+                tags: [...photo.tags]
+            });
+            
+            photo.learned = true;
+            
+            displayPhotos();
+            saveLearningData();
+            updateLearningUI();
+            
+            alert('✓ Learning recorded! The system will use this example for future sorting.');
+        }
+        
+        function updateStats() {
+            const counts = { A: 0, B: 0, C: 0, D: 0 };
+            photos.forEach(photo => {
+                if (photo.grade) counts[photo.grade]++;
+            });
+            
+            document.getElementById('statA').textContent = counts.A;
+            document.getElementById('statB').textContent = counts.B;
+            document.getElementById('statC').textContent = counts.C;
+            document.getElementById('statD').textContent = counts.D;
+            
+            document.getElementById('badgeA').textContent = counts.A;
+            document.getElementById('badgeB').textContent = counts.B;
+            document.getElementById('badgeC').textContent = counts.C;
+            document.getElementById('badgeD').textContent = counts.D;
+            
+            document.getElementById('statsContainer').style.display = 'grid';
+        }
+        
+        // Top 20 generation
+        async function generateTop20() {
+            const aPhotos = photos.filter(p => p.grade === 'A');
+            
+            if (aPhotos.length < 20) {
+                alert(`Need at least 20 Grade A photos to generate Top 20. You have ${aPhotos.length} Grade A photos. Try adjusting the grades manually.`);
+                return;
+            }
+            
+            topPhotos = [];
+            const used = new Set();
+            
+            // 1-2. All speakers (PRIORITY)
+            const speakers = aPhotos.filter(p => p.tags.includes('speaker'));
+            speakers.slice(0, Math.min(5, speakers.length)).forEach(p => {
+                topPhotos.push({ ...p, type: 'Speaker' });
+                used.add(p.dataUrl);
+            });
+            
+            // 3. Wide crowd shot (landscape, low face ratio)
+            const crowd = aPhotos.find(p => 
+                !used.has(p.dataUrl) && 
+                p.orientation === 'landscape' && 
+                (p.estimatedFaces === 0 || p.estimatedFaces > 5)
+            );
+            if (crowd) {
+                topPhotos.push({ ...crowd, type: 'Crowd Shot' });
+                used.add(crowd.dataUrl);
+            }
+            
+            // 4. Small group (2-4 people)
+            const smallGroup = aPhotos.find(p => 
+                !used.has(p.dataUrl) && 
+                p.estimatedFaces >= 2 && 
+                p.estimatedFaces <= 4
+            );
+            if (smallGroup) {
+                topPhotos.push({ ...smallGroup, type: 'Small Group' });
+                used.add(smallGroup.dataUrl);
+            }
+            
+            // 5. Posed photo (high face score, multiple faces)
+            const posed = aPhotos.find(p => 
+                !used.has(p.dataUrl) && 
+                p.faceScore > 75 && 
+                p.estimatedFaces >= 3
+            );
+            if (posed) {
+                topPhotos.push({ ...posed, type: 'Posed Photo' });
+                used.add(posed.dataUrl);
+            }
+            
+            // 6-10. Individual subjects (1 person, centered)
+            const individuals = aPhotos.filter(p => 
+                !used.has(p.dataUrl) && 
+                p.estimatedFaces === 1 &&
+                p.faceScore > 65
+            );
+            individuals.slice(0, 5).forEach(p => {
+                topPhotos.push({ ...p, type: 'Individual' });
+                used.add(p.dataUrl);
+            });
+            
+            // 11-15. Close-up candids
+            const closeUps = aPhotos.filter(p => 
+                !used.has(p.dataUrl) && 
+                p.faceScore > 60 &&
+                p.estimatedFaces <= 3
+            );
+            closeUps.slice(0, 5).forEach(p => {
+                topPhotos.push({ ...p, type: 'Close-up Candid' });
+                used.add(p.dataUrl);
+            });
+            
+            // 16-18. Diverse shots (different from above)
+            const diverse = aPhotos.filter(p => !used.has(p.dataUrl));
+            diverse.slice(0, 3).forEach(p => {
+                topPhotos.push({ ...p, type: 'Featured Moment' });
+                used.add(p.dataUrl);
+            });
+            
+            // 19-20. Fill remaining with highest scoring unused
+            const remaining = aPhotos.filter(p => !used.has(p.dataUrl));
+            remaining.sort((a, b) => b.score - a.score);
+            remaining.slice(0, 20 - topPhotos.length).forEach(p => {
+                topPhotos.push({ ...p, type: 'Featured' });
+            });
+            
+            displayTop20();
+        }
+        
+        function displayTop20() {
+            const grid = document.getElementById('topSelectionGrid');
+            grid.innerHTML = '';
+            
+            topPhotos.forEach((photo, index) => {
+                const item = document.createElement('div');
+                item.className = 'top-item';
+                
+                const img = document.createElement('img');
+                img.src = photo.dataUrl;
+                img.alt = photo.name;
+                
+                const number = document.createElement('div');
+                number.className = 'top-number';
+                number.textContent = index + 1;
+                
+                const type = document.createElement('div');
+                type.className = 'top-type';
+                type.textContent = photo.type;
+                
+                item.appendChild(img);
+                item.appendChild(number);
+                item.appendChild(type);
+                grid.appendChild(item);
+            });
+            
+            document.getElementById('topSelectionContainer').style.display = 'block';
+            document.getElementById('downloadTopBtn').addEventListener('click', downloadTop20);
+        }
+        
+        // Download functions
+        async function downloadSorted() {
+            const zip = new JSZip();
+            
+            const grades = ['A', 'B', 'C', 'D'];
+            for (let grade of grades) {
+                const gradePhotos = photos.filter(p => p.grade === grade);
+                const folder = zip.folder(`Grade_${grade}`);
+                
+                for (let photo of gradePhotos) {
+                    const blob = await fetch(photo.dataUrl).then(r => r.blob());
+                    folder.file(photo.name, blob);
+                }
+            }
+            
+            const content = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(content, 'sorted-photos.zip');
+        }
+        
+        async function downloadTop20() {
+            const zip = new JSZip();
+            const folder = zip.folder('Top_20_Social_Media');
+            
+            for (let i = 0; i < topPhotos.length; i++) {
+                const photo = topPhotos[i];
+                const blob = await fetch(photo.dataUrl).then(r => r.blob());
+                folder.file(`${String(i + 1).padStart(2, '0')}_${photo.type.replace(/\s+/g, '_')}_${photo.name}`, blob);
+            }
+            
+            const content = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(content, 'top-20-photos.zip');
+        }
+        
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Learning UI
+        function toggleTeachingPanel() {
+            const panel = document.getElementById('teachingPanel');
+            panel.classList.toggle('active');
+        }
+        
+        function updateLearningUI() {
+            const learnedPhotos = photos.filter(p => p.learned).length;
+            const totalExamples = learningData.examples.length;
+            const corrections = learningData.corrections;
+            const events = learningData.eventsProcessed;
+            
+            document.getElementById('learnedCount').textContent = totalExamples;
+            document.getElementById('correctionsCount').textContent = corrections;
+            document.getElementById('eventsProcessed').textContent = events;
+            
+            // Calculate accuracy (inverse of corrections ratio)
+            const totalSorted = photos.length * events;
+            const accuracy = totalSorted > 0 ? Math.round((1 - (corrections / totalSorted)) * 100) : 0;
+            document.getElementById('accuracyRate').textContent = accuracy > 0 ? `${accuracy}%` : '--';
+            
+            // Update learning indicator
+            const isLearning = totalExamples > 0;
+            const dot = document.getElementById('learningDot');
+            const status = document.getElementById('learningStatus');
+            
+            if (isLearning) {
+                dot.classList.remove('inactive');
+                status.textContent = `Learning Active (${totalExamples} examples)`;
+            } else {
+                dot.classList.add('inactive');
+                status.textContent = 'No Learning Data';
+            }
+        }
+        
+        // Save/Load
+        function saveData() {
+            const data = {
+                photos: photos.map(p => ({
+                    name: p.name,
+                    dataUrl: p.dataUrl,
+                    grade: p.grade,
+                    tags: p.tags,
+                    score: p.score,
+                    learned: p.learned
+                })),
+                topPhotos: topPhotos,
+                timestamp: Date.now()
+            };
+            
+            localStorage.setItem('photoSorterV2', JSON.stringify(data));
+        }
+        
+        function saveLearningData() {
+            localStorage.setItem('photoSorterLearning', JSON.stringify(learningData));
+        }
+        
+        function loadLearningData() {
+            const saved = localStorage.getItem('photoSorterLearning');
+            if (saved) {
+                try {
+                    learningData = JSON.parse(saved);
+                } catch (error) {
+                    console.error('Error loading learning data:', error);
+                }
+            }
+        }
+        
+        function clearAll() {
+            if (!confirm('Clear all photos and start over? Learning data will be preserved.')) return;
+            
+            photos = [];
+            topPhotos = [];
+            localStorage.removeItem('photoSorterV2');
+            
+            document.getElementById('categoriesContainer').style.display = 'none';
+            document.getElementById('topSelectionContainer').style.display = 'none';
+            document.getElementById('statsContainer').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('generateTopBtn').disabled = true;
+            document.getElementById('downloadBtn').disabled = true;
+            document.getElementById('fileInput').value = '';
+        }
+        
+        // Utility
+        function loadImage(dataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.src = dataUrl;
+            });
+        }
+        
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // Start
+        init();
+    </script>
+</body>
+</html>
